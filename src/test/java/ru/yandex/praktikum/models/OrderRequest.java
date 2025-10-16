@@ -1,5 +1,8 @@
 package ru.yandex.praktikum.models;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 import java.util.List;
 
 /**
@@ -7,24 +10,8 @@ import java.util.List;
  * Содержит список идентификаторов ингредиентов для формирования бургера.
  * Используется для сериализации в JSON при отправке запросов к API заказов.
  */
+@Data
+@AllArgsConstructor
 public class OrderRequest {
-    private final List<String> ingredients;
-
-    /**
-     * Конструктор для создания запроса на формирование заказа.
-     *
-     * @param ingredients список идентификаторов ингредиентов
-     */
-    public OrderRequest(List<String> ingredients) {
-        this.ingredients = ingredients;
-    }
-
-    /**
-     * Возвращает список идентификаторов ингредиентов для заказа.
-     *
-     * @return список идентификаторов ингредиентов
-     */
-    public List<String> getIngredients() {
-        return ingredients;
-    }
+    private List<String> ingredients;
 }

@@ -9,56 +9,42 @@ import static io.restassured.RestAssured.given;
 
 /**
  * Класс для работы с API пользователей системы Stellar Burgers.
- * Содержит методы для регистрации, авторизации и удаления пользователей.
  */
-public class UserApi {
-    private static final String BASE_URL = "https://stellarburgers.nomoreparties.site/api";
+public class UserApi extends RestAssuredConfig {
 
     /**
      * Регистрирует нового пользователя в системе.
-     *
-     * @param user объект с данными пользователя (email, password, name)
-     * @return ответ сервера с результатом регистрации
      */
     @Step("Регистрация пользователя")
     public static Response registerUser(User user) {
         return given()
-                .baseUri(BASE_URL)
-                .contentType("application/json")
+                .spec(baseSpec()) // ← используем общую спецификацию
                 .body(user)
                 .when()
-                .post("/auth/register");
+                .post(Endpoints.REGISTER);
     }
 
     /**
      * Выполняет авторизацию пользователя в системе.
-     *
-     * @param loginRequest объект с учетными данными (email, password)
-     * @return ответ сервера с токенами авторизации
      */
     @Step("Авторизация пользователя")
     public static Response loginUser(LoginRequest loginRequest) {
         return given()
-                .baseUri(BASE_URL)
-                .contentType("application/json")
+                .spec(baseSpec()) // ← используем общую спецификацию
                 .body(loginRequest)
                 .when()
-                .post("/auth/login");
+                .post(Endpoints.LOGIN);
     }
 
     /**
      * Удаляет пользователя из системы.
-     *
-     * @param accessToken токен авторизации пользователя
-     * @return ответ сервера с результатом удаления
      */
     @Step("Удаление пользователя")
     public static Response deleteUser(String accessToken) {
         return given()
-                .baseUri(BASE_URL)
-                .contentType("application/json")
+                .spec(baseSpec()) // ← используем общую спецификацию
                 .header("Authorization", accessToken)
                 .when()
-                .delete("/auth/user");
+                .delete(Endpoints.USER);
     }
 }

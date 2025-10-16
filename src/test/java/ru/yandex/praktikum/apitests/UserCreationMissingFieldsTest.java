@@ -1,5 +1,6 @@
 package ru.yandex.praktikum.apitests;
 
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.Test;
@@ -58,7 +59,8 @@ public class UserCreationMissingFieldsTest {
      * Проверяет возврат ошибки 403 с соответствующим сообщением.
      */
     @Test
-    public void createUserWithMissingField_ShouldReturn403Forbidden() {
+    @Description("Регистрация пользователя без обязательных полей: должна вернуться ошибка 403 о необходимости всех полей")
+    public void createUserWithMissingFieldShouldReturn403Forbidden() {
         Response response = UserApi.registerUser(user);
 
         assertEquals("Статус код должен быть 403", SC_FORBIDDEN, response.statusCode());

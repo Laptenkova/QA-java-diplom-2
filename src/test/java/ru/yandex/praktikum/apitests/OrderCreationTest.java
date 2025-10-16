@@ -1,8 +1,10 @@
 package ru.yandex.praktikum.apitests;
 
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import ru.yandex.praktikum.api.OrderApi;
 import ru.yandex.praktikum.api.UserApi;
@@ -24,6 +26,18 @@ import static org.junit.Assert.*;
 public class OrderCreationTest {
 
     private String accessToken;
+    private User user;
+
+    /**
+     * Подготовка тестовых данных перед каждым тестом.
+     * Создает пользователя для тестов, где требуется авторизация.
+     */
+    @Before
+    public void setUp() {
+        user = TestData.generateUniqueUser();
+        Response registerResponse = UserApi.registerUser(user);
+        accessToken = registerResponse.path("accessToken");
+    }
 
     /**
      * Очистка тестовых данных после каждого теста.
@@ -42,13 +56,10 @@ public class OrderCreationTest {
      */
     @Test
     @DisplayName("Создание заказа с авторизацией и ингредиентами")
-    public void createOrderWithAuthAndIngredients_ShouldReturnSuccess() {
-        User user = TestData.generateUniqueUser();
-        Response registerResponse = UserApi.registerUser(user);
-        accessToken = registerResponse.path("accessToken");
-
+    @Description("Создание заказа авторизованным пользователем с ингредиентами: должен вернуться статус 200 и данные заказа")
+    public void createOrderWithAuthAndIngredientsShouldReturnSuccess() {
         OrderRequest orderRequest = new OrderRequest(
-                List.of(TestData.VALID_INGREDIENT_1, TestData.VALID_INGREDIENT_2)
+                List.of(TestData.BUN_INGREDIENT, TestData.FILLING_INGREDIENT)
         );
 
         Response response = OrderApi.createOrderWithAuth(orderRequest, accessToken);
@@ -65,9 +76,10 @@ public class OrderCreationTest {
      */
     @Test
     @DisplayName("Создание заказа без авторизации с ингредиентами")
-    public void createOrderWithoutAuthWithIngredients_ShouldReturnSuccess() {
+    @Description("Создание заказа без авторизации с ингредиентами: должен вернуться статус 200 и успешный результат")
+    public void createOrderWithoutAuthWithIngredientsShouldReturnSuccess() {
         OrderRequest orderRequest = new OrderRequest(
-                List.of(TestData.VALID_INGREDIENT_1)
+                List.of(TestData.BUN_INGREDIENT)
         );
 
         Response response = OrderApi.createOrderWithoutAuth(orderRequest);
@@ -82,10 +94,11 @@ public class OrderCreationTest {
      */
     @Test
     @DisplayName("Создание заказа без ингредиентов")
-    public void createOrderWithoutIngredients_ShouldReturn400() {
+    @Description("Создание заказа без ингредиентов: должна вернуться ошибка 400 с сообщением о необходимости ингредиентов")
+    public void createOrderWithoutIngredientsShouldReturn400() {
         OrderRequest orderRequest = new OrderRequest(Collections.emptyList());
 
-        Response response = OrderApi.createOrderWithoutAuth(orderRequest);
+        Response response = OrderApi.createOrderWithAuth(orderRequest, accessToken);
 
         assertEquals("Статус код должен быть 400", SC_BAD_REQUEST, response.statusCode());
         assertFalse("Поле success должно быть false", response.path("success"));
@@ -98,12 +111,13 @@ public class OrderCreationTest {
      */
     @Test
     @DisplayName("Создание заказа с неверным хешем ингредиентов")
-    public void createOrderWithInvalidIngredientHash_ShouldReturn500() {
+    @Description("Создание заказа с неверным хешем ингредиентов: должна вернуться серверная ошибка 500")
+    public void createOrderWithInvalidIngredientHashShouldReturn500() {
         OrderRequest orderRequest = new OrderRequest(
                 List.of(TestData.INVALID_INGREDIENT_HASH)
         );
 
-        Response response = OrderApi.createOrderWithoutAuth(orderRequest);
+        Response response = OrderApi.createOrderWithAuth(orderRequest, accessToken);
 
         assertEquals("Статус код должен быть 500", SC_INTERNAL_SERVER_ERROR, response.statusCode());
     }

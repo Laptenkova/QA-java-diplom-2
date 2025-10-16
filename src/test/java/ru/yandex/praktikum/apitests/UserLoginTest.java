@@ -1,8 +1,10 @@
 package ru.yandex.praktikum.apitests;
 
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import ru.yandex.praktikum.api.UserApi;
 import ru.yandex.praktikum.models.LoginRequest;
@@ -21,6 +23,18 @@ import static org.junit.Assert.*;
 public class UserLoginTest {
 
     private String accessToken;
+    private User user;
+
+    /**
+     * Подготовка тестовых данных перед каждым тестом.
+     * Создает и регистрирует пользователя для тестов.
+     */
+    @Before
+    public void setUp() {
+        user = TestData.generateUniqueUser();
+        Response registerResponse = UserApi.registerUser(user);
+        accessToken = registerResponse.path("accessToken");
+    }
 
     /**
      * Очистка тестовых данных после каждого теста.
@@ -39,11 +53,8 @@ public class UserLoginTest {
      */
     @Test
     @DisplayName("Вход под существующим пользователем")
-    public void loginWithExistingUser_ShouldReturnSuccess() {
-        User user = TestData.generateUniqueUser();
-        Response registerResponse = UserApi.registerUser(user);
-        accessToken = registerResponse.path("accessToken");
-
+    @Description("Авторизация с правильным email и паролем: должен вернуться статус 200 и токены доступа")
+    public void loginWithExistingUserShouldReturnSuccess() {
         LoginRequest loginRequest = new LoginRequest(user.getEmail(), user.getPassword());
         Response loginResponse = UserApi.loginUser(loginRequest);
 
@@ -55,13 +66,30 @@ public class UserLoginTest {
     }
 
     /**
-     * Тестирует попытку авторизации с неверными учетными данными.
+     * Тестирует попытку авторизации с неверным логином.
      * Проверяет возврат ошибки 401 с соответствующим сообщением.
      */
     @Test
-    @DisplayName("Вход с неверным логином и паролем")
-    public void loginWithInvalidCredentials_ShouldReturn401Unauthorized() {
-        LoginRequest loginRequest = new LoginRequest("nonexistent@test.com", "wrongpassword");
+    @DisplayName("Вход с неверным логином")
+    @Description("Авторизация с неверным логином и правильным паролем: должна вернуться ошибка 401 о неверных данных")
+    public void loginWithInvalidLoginShouldReturn401Unauthorized() {
+        LoginRequest loginRequest = new LoginRequest("nonexistent@test.com", user.getPassword());
+        Response loginResponse = UserApi.loginUser(loginRequest);
+
+        assertEquals("Статус код должен быть 401", SC_UNAUTHORIZED, loginResponse.statusCode());
+        assertFalse("Поле success должно быть false", loginResponse.path("success"));
+        assertEquals("Сообщение об ошибке должно совпадать", "email or password are incorrect", loginResponse.path("message"));
+    }
+
+    /**
+     * Тестирует попытку авторизации с неверным паролем.
+     * Проверяет возврат ошибки 401 с соответствующим сообщением.
+     */
+    @Test
+    @DisplayName("Вход с неверным паролем")
+    @Description("Авторизация с правильным email и неверным паролем: должна вернуться ошибка 401 о неверных данных")
+    public void loginWithInvalidPasswordShouldReturn401Unauthorized() {
+        LoginRequest loginRequest = new LoginRequest(user.getEmail(), "wrongpassword");
         Response loginResponse = UserApi.loginUser(loginRequest);
 
         assertEquals("Статус код должен быть 401", SC_UNAUTHORIZED, loginResponse.statusCode());
