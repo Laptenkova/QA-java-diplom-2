@@ -3,13 +3,9 @@ package ru.yandex.praktikum.apitests;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import ru.yandex.praktikum.api.OrderApi;
-import ru.yandex.praktikum.api.UserApi;
 import ru.yandex.praktikum.models.OrderRequest;
-import ru.yandex.praktikum.models.User;
 import ru.yandex.praktikum.utils.TestData;
 
 import java.util.Collections;
@@ -23,35 +19,7 @@ import static org.junit.Assert.*;
  * Содержит тесты для различных сценариев создания заказа через API.
  */
 @DisplayName("Тесты создания заказа")
-public class OrderCreationTest {
-
-    private String accessToken;
-    private User user;
-
-    /**
-     * Подготовка тестовых данных перед каждым тестом.
-     * Создает пользователя для тестов, где требуется авторизация.
-     */
-    @Before
-    public void setUp() {
-        user = TestData.generateUniqueUser();
-        Response registerResponse = UserApi.registerUser(user);
-
-        assertEquals("Регистрация должна быть успешной", SC_OK, registerResponse.statusCode());
-        accessToken = registerResponse.path("accessToken");
-        assertNotNull("AccessToken не должен быть null", accessToken);
-    }
-
-    /**
-     * Очистка тестовых данных после каждого теста.
-     * Удаляет созданного пользователя, если он был зарегистрирован в тесте.
-     */
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserApi.deleteUser(accessToken);
-        }
-    }
+public class OrderCreationTest extends BaseTest {
 
     /**
      * Тестирует успешное создание заказа с авторизацией и ингредиентами.

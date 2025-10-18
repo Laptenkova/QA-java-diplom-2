@@ -3,13 +3,9 @@ package ru.yandex.praktikum.apitests;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import ru.yandex.praktikum.api.UserApi;
 import ru.yandex.praktikum.models.LoginRequest;
-import ru.yandex.praktikum.models.User;
-import ru.yandex.praktikum.utils.TestData;
 
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
@@ -20,35 +16,7 @@ import static org.junit.Assert.*;
  * Содержит тесты для успешного входа и обработки неверных учетных данных.
  */
 @DisplayName("Тесты логина пользователя")
-public class UserLoginTest {
-
-    private String accessToken;
-    private User user;
-
-    /**
-     * Подготовка тестовых данных перед каждым тестом.
-     * Создает и регистрирует пользователя для тестов.
-     */
-    @Before
-    public void setUp() {
-        user = TestData.generateUniqueUser();
-        Response registerResponse = UserApi.registerUser(user);
-
-        assertEquals("Регистрация должна быть успешной", SC_OK, registerResponse.statusCode());
-        accessToken = registerResponse.path("accessToken");
-        assertNotNull("AccessToken не должен быть null", accessToken);
-    }
-
-    /**
-     * Очистка тестовых данных после каждого теста.
-     * Удаляет созданного пользователя, если он был зарегистрирован в тесте.
-     */
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserApi.deleteUser(accessToken);
-        }
-    }
+public class UserLoginTest extends BaseTest {
 
     /**
      * Тестирует успешную авторизацию существующего пользователя.
