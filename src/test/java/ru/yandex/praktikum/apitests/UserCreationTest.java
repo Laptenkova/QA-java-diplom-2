@@ -33,7 +33,6 @@ public class UserCreationTest {
         user = TestData.generateUniqueUser();
     }
 
-
     /**
      * Очистка тестовых данных после каждого теста.
      * Удаляет созданного пользователя, если он был зарегистрирован в тесте.
@@ -55,13 +54,13 @@ public class UserCreationTest {
     public void createUniqueUserShouldReturnSuccess() {
         Response response = UserApi.registerUser(user);
 
+        accessToken = response.path("accessToken");
+
         assertEquals("Статус код должен быть 200", SC_OK, response.statusCode());
         assertTrue("Поле success должно быть true", response.path("success"));
         assertEquals("Email должен совпадать", user.getEmail().toLowerCase(), response.path("user.email"));
         assertEquals("Name должен совпадать", user.getName(), response.path("user.name"));
-        assertNotNull("AccessToken не должен быть null", response.path("accessToken"));
-
-        accessToken = response.path("accessToken");
+        assertNotNull("AccessToken не должен быть null", accessToken);
     }
 
     /**

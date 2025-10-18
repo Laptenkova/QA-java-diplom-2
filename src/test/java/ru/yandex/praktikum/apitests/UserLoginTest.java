@@ -33,7 +33,10 @@ public class UserLoginTest {
     public void setUp() {
         user = TestData.generateUniqueUser();
         Response registerResponse = UserApi.registerUser(user);
+
+        assertEquals("Регистрация должна быть успешной", SC_OK, registerResponse.statusCode());
         accessToken = registerResponse.path("accessToken");
+        assertNotNull("AccessToken не должен быть null", accessToken);
     }
 
     /**
